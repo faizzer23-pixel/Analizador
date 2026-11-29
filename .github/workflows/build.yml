@@ -18,11 +18,16 @@ jobs:
       - name: Dependencias del sistema
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
+          sudo apt-get install -y build-essential ccache patch git zip unzip autoconf automake libtool libltdl-dev pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
       - name: Instalar buildozer
         run: pip install buildozer "cython<3"
       - name: Compilar
-        run: buildozer -v android debug
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
+      - name: Resumen del error
+        if: failure()
+        run: grep -n -i -E "error|undefined macro|failed|not found|what went wrong" build.log | grep -v -E "^[0-9]+:#" | tail -30
       - uses: actions/upload-artifact@v4
         with:
           name: analizador-apk
